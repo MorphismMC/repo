@@ -50,20 +50,22 @@ the R2 object key is the URL path verbatim, and ACL prefixes are key prefixes
 
 `cloudflare.config.ts` is fully self-contained. The R2 bucket binds **by
 name** (`haven-maven-artifacts`) — a fresh `cf deploy` provisions it. The D1
-database binds **by committed id**: local persistence keys off
-`database_name ?? database_id` while `cf d1 --local` only accepts UUIDs, so a
-name-bound database would leave vite dev and `pnpm db --local` on different
-persisted files; the pinned id keeps both on the same one. The `SITE_*`,
+database also deploys **by name** (`haven-maven`): cf provisions it on first
+deploy, so no id is committed — a pinned UUID breaks deploys to any account
+that doesn't own that exact database. Local dev instead binds the id from
+`D1_DATABASE_ID` in `.env`: the id is the miniflare persistence key shared
+with `cf d1 --local` (which only accepts UUIDs), so the config fails loudly
+when it's unset rather than silently keying a different file. The `SITE_*`,
 `MAX_UPLOAD_BYTES` and `SNAPSHOT_KEEP` text bindings are compile-time
 defaults that seed the D1 `settings` row (stored setting > env binding >
 code default) — tune them per instance from the admin settings panel, no
-redeploy needed. `.env` survives only for `pnpm db`'s `D1_DATABASE_ID`
-lookup shortcut (the id already lives in the config) and as a local binding
-override in `pnpm dev`.
+redeploy needed. `.env` survives for `D1_DATABASE_ID` — required by
+`pnpm dev` as the local binding's persistence id, and a `pnpm db` lookup
+shortcut (`cf d1 list` by name also works).
 
 ```sh
 pnpm install
-pnpm deploy            # builds + provisions the R2 bucket, binds the pinned D1 database
+pnpm deploy            # builds + provisions the R2 bucket, binds/provisions the D1 database by name
 pnpm db:migrate:remote # applies migrations — resolves the DB id (env or `cf d1 list`)
 
 # optional demo seed — `pnpm db` wraps `cf d1` and resolves the literal `DB`
@@ -85,9 +87,9 @@ For Workers Builds CI set the **build command** to `pnpm build` and the
 `.cloudflare/output/` Build Output via `cf deploy --prebuilt` (provisioning
 on first run) inside remote migrations. `--prebuilt` matters: `cf`'s own
 detect-and-build flow refuses to run at a workspace root, so the
-Vite-produced Build Output is uploaded directly. The Worker binds the
-database id committed in `cloudflare.config.ts`; `D1_DATABASE_ID` in `.env`
-only steers `pnpm db`'s local database lookup.
+Vite-produced Build Output is uploaded directly. The Worker resolves the
+database **by name** — cf provisions it if missing; `D1_DATABASE_ID` in
+`.env` supplies the local dev binding's id and steers `pnpm db`'s lookup.
 
 ## Develop
 
