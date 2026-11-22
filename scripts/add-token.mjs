@@ -16,8 +16,8 @@
 //   --secret=<text>                                alternative to the positional
 //
 // Omitting [secret] generates a random one, printed to stderr.
-// Apply the output with `cf d1 query <ID> --sql "$(cat file)"` — never inline
-// the SQL on the command line, the `$` separators in the hash get expanded.
+// Apply the output with `pnpm db query DB --sql=@file` —never inline the
+// SQL on the command line, the `$` separators in the hash get expanded.
 
 import { pbkdf2Sync, randomBytes } from 'node:crypto'
 import { parseArgs } from 'node:util'
@@ -66,7 +66,7 @@ function fail(message) {
   process.exit(1)
 }
 
-// Mirrors the API's validation (packages/contracts/src/tokens.ts) — this script writes D1 directly.
+// Mirrors the API's validation (packages/contracts/src/tokens.ts) —this script writes D1 directly.
 const TOKEN_PERMISSIONS = ['token:admin', 'token:read', 'repo:admin']
 const ROUTE_PERMISSIONS = ['read', 'write', 'delete']
 if (!/^[A-Za-z0-9._-]{1,128}$/.test(name)) fail(`invalid token name: ${name}`)

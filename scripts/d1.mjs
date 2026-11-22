@@ -1,8 +1,8 @@
 // Thin wrapper over `cf d1`: the positional token `DB` is replaced with the
 // haven-maven database UUID — from D1_DATABASE_ID when set (.env or process
 // env), otherwise resolved by name via `cf d1 list`.
-// Usage: `pnpm db migrations apply DB [--local]`, `pnpm db query DB --sql ...`
-import { existsSync } from 'node:fs'
+// Usage: `pnpm db migrations apply DB [--local]`, `pnpm db query DB --sql=@file`
+import { existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -47,5 +47,11 @@ if (dbTokens.length === 0) {
   process.exit(1)
 }
 for (const t of dbTokens) args[t.index] = id
+
+// `@path` expands to the file's contents — args reach cf via spawnSync's
+// argv array untouched by any shell, so SQL full of quotes and `$` survives.
+for (const [i, a] of args.entries()) {
+  if (a.startsWith('@')) args[i] = readFileSync(a.slice(1), 'utf8').trim()
+}
 
 process.exit(run(['d1', ...args]).status ?? 1)

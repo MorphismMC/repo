@@ -27,7 +27,8 @@ artifacts) plus a Vue SPA for browsers. See `docs/MAVEN-REPO.md` for operator do
   build command `pnpm build`, deploy command `pnpm deploy:ci`
 - `pnpm db:generate` / `pnpm db:migrate:local|remote` — drizzle-kit migrations
 - `pnpm db <cf-d1-args> DB [flags]` — `cf d1` wrapper; resolves `DB` to the
-  database UUID (`D1_DATABASE_ID` env, else `cf d1 list` by name)
+  database UUID (`D1_DATABASE_ID` env, else `cf d1 list` by name) and expands
+  `@path` args to file contents (`--sql=@file` survives any shell quoting)
   (`cf d1 migrations apply` takes the database ID — set it in the script)
 - `pnpm token:add` — `scripts/add-token.mjs`
 - `pnpm exec hono routes apps/worker/src/index.ts` — inspect the route table (@hono/cli)
