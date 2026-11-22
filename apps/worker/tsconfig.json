@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "lib": ["ESNext"],
+    "types": [],
+    // `@/` → this package's src/ (esbuild-based tools like @hono/cli resolve
+    // paths from the nearest tsconfig — this file is what they find).
+    "paths": { "@/*": ["./src/*"] },
+    "noEmit": true,
+    "tsBuildInfoFile": "../../node_modules/.tmp/tsconfig.worker.tsbuildinfo"
+  },
+  "include": ["src/**/*", "../../packages/contracts/src/**/*", "../../.cloudflare/types"],
+  "exclude": ["src/__tests__"]
+}

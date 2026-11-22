@@ -1,0 +1,12 @@
+{
+  // Nested config — applies to files under apps/client only. Nested configs
+  // are independent scopes: they must `extends` the root config to inherit
+  // plugins/rules. vue + vitest plugins and the browser + Vue env live here so
+  // worker sources are not linted as if DOM existed.
+  "extends": ["../../.oxlintrc.jsonc"],
+  "plugins": ["vue", "vitest"],
+  "env": {
+    "browser": true,
+    "vue": true,
+  },
+}

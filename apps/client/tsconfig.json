@@ -1,0 +1,23 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  // Test files belong to the tsconfig.vitest project — keep them out of
+  // the app project.
+  "exclude": ["src/__tests__/*", "src/**/*.spec.ts"],
+  "include": [
+    "env.d.ts",
+    "uno.config.ts",
+    "src/**/*",
+    "src/**/*.vue",
+    "../../packages/contracts/src/**/*"
+  ],
+  "compilerOptions": {
+    // `@/` → this package's src/ (same alias name in every package, each
+    // resolving to its own src — esbuild/hono-cli discover this file too).
+    "paths": { "@/*": ["./src/*"] },
+    // Extra safety for array and object lookups, but may have false positives.
+    "noUncheckedIndexedAccess": true,
+    // `vue-tsc --build` produces a .tsbuildinfo file for incremental type-checking.
+    // Specified here to keep it out of the package directory.
+    "tsBuildInfoFile": "../../node_modules/.tmp/tsconfig.app.tsbuildinfo"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.node.json"
+    },
+    {
+      "path": "./apps/client/tsconfig.json"
+    },
+    {
+      "path": "./apps/worker/tsconfig.json"
+    },
+    {
+      "path": "./apps/client/tsconfig.vitest.json"
+    },
+    {
+      "path": "./apps/worker/tsconfig.vitest.json"
+    },
+    {
+      "path": "./apps/e2e/tsconfig.json"
+    }
+  ]
+}

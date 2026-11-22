@@ -1,0 +1,10 @@
+{
+  // Nested config — applies to files under apps/worker only; `extends` pulls
+  // in the shared root baseline. Worker sources run on workerd, so the env is
+  // serviceworker (closest match: caches/self/fetch) — not browser.
+  "extends": ["../../.oxlintrc.jsonc"],
+  "plugins": ["vitest"],
+  "env": {
+    "serviceworker": true,
+  },
+}

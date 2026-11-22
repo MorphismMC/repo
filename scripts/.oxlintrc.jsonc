@@ -1,0 +1,26 @@
+{
+  // Nested config — applies to files under scripts/ only; `extends` pulls in
+  // the shared root baseline. Plain node scripts: console/process.exit are
+  // the point of the tool, and .mjs files have no type annotations so the
+  // unsafe-* family is pure noise there.
+  "extends": ["../.oxlintrc.jsonc"],
+  "env": { "node": true },
+  "rules": {
+    "no-console": "off",
+    "unicorn/no-process-exit": "off",
+  },
+  "overrides": [
+    {
+      "files": ["**/*.mjs"],
+      "rules": {
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/restrict-template-expressions": "off",
+      },
+    },
+  ],
+}

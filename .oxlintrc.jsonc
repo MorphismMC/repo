@@ -1,0 +1,118 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Shared baseline — nested .oxlintrc.jsonc files under apps/* and scripts/
+  // extend this. Through `extends` only rules/plugins/overrides merge, so env
+  // (browser/vue/serviceworker/node) and package plugins (vue, vitest) are
+  // declared in each nested config instead of leaking repo-wide here.
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import"],
+  // Type-aware rules via oxlint-tsgolint (devDep). Root-only — oxlint errors
+  // if options are set in a nested config.
+  "options": {
+    "typeAware": true,
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "pedantic": "warn",
+    "perf": "warn",
+    "style": "warn",
+    "restriction": "warn",
+    "nursery": "off",
+  },
+  "ignorePatterns": [".cloudflare/**", "dist/**", "dist-ssr/**", "coverage/**"],
+  "rules": {
+    "one-var": "off",
+    "no-magic-numbers": "off",
+    "sort-keys": "off",
+    "sort-imports": "off",
+    "id-length": "off",
+    "curly": "off",
+    "func-style": "off",
+    "capitalized-comments": "off",
+    "no-ternary": "off",
+    "max-statements": "off",
+    "max-lines": "off",
+    "max-lines-per-function": "off",
+    "max-params": "off",
+    "no-undefined": "off",
+    "no-plusplus": "off",
+    "no-bitwise": "off",
+    "init-declarations": "off",
+    "require-await": "off",
+    // Autofix !!x -> Boolean(x) loses TS narrowing inside && guards — keep the !! idiom.
+    "no-implicit-coercion": ["warn", { "boolean": false }],
+    "no-await-in-loop": "off",
+    "no-void": "off",
+    // `== null` is the codebase's null|undefined idiom; real `==` still flagged.
+    "eqeqeq": ["warn", "always", { "null": "ignore" }],
+    "no-eq-null": "off",
+
+    // TypeScript conventions.
+    "typescript/explicit-function-return-type": "off",
+    "typescript/explicit-module-boundary-types": "off",
+    "typescript/parameter-properties": "off",
+
+    // Unicorn conventions.
+    "unicorn/no-null": "off",
+    "unicorn/filename-case": "off",
+
+    // Oxc conventions.
+    "oxc/no-async-await": "off",
+    "oxc/no-rest-spread-properties": "off",
+    "oxc/no-optional-chaining": "off",
+
+    // Import rules
+    "import/no-cycle": "warn",
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+    "import/group-exports": "off",
+    "import/exports-last": "off",
+    "import/no-named-export": "off",
+    "import/no-relative-parent-imports": "off",
+    "import/prefer-default-export": "off",
+    "import/no-default-export": "off",
+    "import/max-dependencies": "off",
+    // `import './style.css'` and workerd's nodejs_compat builtins are both legit.
+    "import/no-unassigned-import": "off",
+    "import/no-nodejs-modules": "off",
+    "import/unambiguous": "off",
+    "import/no-namespace": "off",
+    "import/no-anonymous-default-export": "off",
+    "import/consistent-type-specifier-style": "off",
+
+    // Type-aware rules (typeAware: true). Noise vs. the codebase's idioms:
+    // `!!x` truthiness checks are deliberate, readonly-parameter-types is
+    // excessively pedantic. unsafe-* stays on — plain .mjs scripts where every
+    // access resolves to `any` scope it off in scripts/.oxlintrc.jsonc.
+    "typescript/strict-boolean-expressions": "off",
+    "typescript/prefer-readonly-parameter-types": "off",
+    "typescript/promise-function-async": "off",
+    "typescript/require-await": "off",
+
+    // Vitest conventions.
+    "vitest/require-test-timeout": "off",
+    // Fires on top-level statements in non-test files — all noise here.
+    "vitest/require-hook": "off",
+    // Autofix tightens toBeTruthy() to toBe(true) — breaks truthy-but-not-`true` assertions.
+    "vitest/prefer-strict-boolean-matchers": "off",
+    "vitest/prefer-expect-assertions": "off",
+    "vitest/no-hooks": "off",
+    "vitest/max-expects": "off",
+    "vitest/prefer-describe-function-title": "off",
+    "vitest/no-importing-vitest-globals": "off",
+    "vitest/prefer-importing-vitest-globals": "off",
+  },
+  "overrides": [
+    {
+      // Root *.config.ts (vite/vitest/playwright/drizzle/cloudflare) run under
+      // node. `*.config.*` normalizes to `**/*.config.*`, so this also covers
+      // apps/client/uno.config.ts via the nested configs' extends.
+      "files": ["*.config.*"],
+      "env": { "node": true },
+      "rules": {
+        "no-console": "off",
+        "unicorn/no-process-exit": "off",
+      },
+    },
+  ],
+}

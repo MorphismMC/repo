@@ -1,0 +1,71 @@
+:root {
+  /* Text sizes feed the UnoCSS theme (uno.config.ts) and scoped CSS alike.
+     Wind4 also publishes theme entries as vars (--text-<key>-fontSize), but
+     tree-shakes them by utility usage — a size with no current text-* caller
+     emits no var, so scoped CSS must rely on these always-defined vars
+     instead. Radii ride on Wind4's --radius-* vars (all steps are in use). */
+  --text-size-logo-glyph: 48px;
+  --text-size-logo-glyph-compact: 36px;
+  --text-size-display: 22px;
+  --text-size-title: 18px;
+  --text-size-heading: 16px;
+  --text-size-body: 16px;
+  --text-size-row: 15px;
+  --text-size-note: 14px;
+  --text-size-detail: 13.5px;
+  --text-size-label: 13px;
+  --text-size-helper: 12.5px;
+  --text-size-code: 13.5px;
+
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-hover: #f9fafb;
+  --text: #111827;
+  --text-2: #374151;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --code-bg: #f3f4f6;
+  --accent: #7c3aed;
+  --accent-soft: #f3e8ff;
+  --dot: #4b5563;
+  --file-icon: #a78bfa;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --syn-tag: #7c3aed;
+  --syn-attr: #6d28d9;
+  --syn-string: #9333ea;
+  --syn-punct: #8b5cf6;
+  --syn-text: var(--text);
+  --shadow: 0 8px 30px rgb(0 0 0 / 0.08);
+  --sheet-shadow: 0 -8px 40px rgb(0 0 0 / 0.12);
+  --scrim: rgb(0 0 0 / 0.4);
+  --scrim-sheet: rgb(0 0 0 / 0.3);
+  --knob-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  --track-off: color-mix(in srgb, var(--muted) 35%, transparent);
+}
+
+[data-theme='dark'] {
+  --bg: #000000;
+  --surface: #17171c;
+  --surface-hover: #1e1e24;
+  --text: #f3f4f6;
+  --text-2: #d1d5db;
+  --muted: #9ca3af;
+  --border: #2b2b33;
+  --code-bg: #24242c;
+  --accent: #a78bfa;
+  --accent-soft: #2e1065;
+  --dot: #9ca3af;
+  --file-icon: #8b5cf6;
+  --danger: #f87171;
+  --success: #4ade80;
+  --syn-tag: #c4b5fd;
+  --syn-attr: #ddd6fe;
+  --syn-string: #d8b4fe;
+  --syn-punct: #a78bfa;
+  --syn-text: var(--text);
+  --shadow: 0 8px 30px rgb(0 0 0 / 0.6);
+  --sheet-shadow: 0 -8px 40px rgb(0 0 0 / 0.55);
+  --scrim: rgb(0 0 0 / 0.55);
+  --scrim-sheet: rgb(0 0 0 / 0.45);
+}

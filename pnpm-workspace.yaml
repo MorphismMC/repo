@@ -1,0 +1,16 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+minimumReleaseAge: 4320 # 3 days
+minimumReleaseAgeExclude:
+  # Cloudflare ships date-versioned releases — a 3-day floor would permanently block upgrades.
+  - '@cloudflare/*'
+  - cf
+  - workerd
+  - wrangler
+  - miniflare
+  # Hono patch releases land fast and are often security fixes
+  - hono
+allowBuilds:
+  esbuild: true
+  workerd: true

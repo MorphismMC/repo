@@ -1,0 +1,7 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "singleQuote": true,
+  // Generated and periodically rewritten — formatting them is churn.
+  "ignorePatterns": ["migrations/**", ".cloudflare/**"],
+}

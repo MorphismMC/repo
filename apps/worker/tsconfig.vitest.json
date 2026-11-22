@@ -1,0 +1,12 @@
+{
+  // Type program for vitest's `worker` project (workerd via
+  // @cloudflare/vitest-plugin, src/**/*.test.ts) — pure ESNext lib like
+  // the worker project, so workerd globals resolve without DOM interference.
+  "extends": "./tsconfig.json",
+  "include": ["src/**/__tests__/*", "../../.cloudflare/types"],
+  "exclude": [],
+  "compilerOptions": {
+    "types": ["@cloudflare/vitest-plugin/types"],
+    "tsBuildInfoFile": "../../node_modules/.tmp/tsconfig.vitest.worker.tsbuildinfo"
+  }
+}

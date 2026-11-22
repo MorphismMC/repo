@@ -1,0 +1,1 @@
+ALTER TABLE `access_tokens` ADD `last_used_at` integer;
