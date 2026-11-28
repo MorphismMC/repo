@@ -69,7 +69,10 @@ work). Deletes and uploads from
 either surface go through `app/artifacts.ts` (R2 put/delete + cache eviction
 
 - audit + metadata resync); metadata upkeep lives in `domain/metadata.ts`
-  (`syncAfterUpload` / `syncAfterFileDelete` / `syncAfterDirDelete`). `/api` JSON shapes are defined once in
+  (`syncAfterUpload` / `syncAfterFileDelete` / `syncAfterDirDelete`) — it owns
+  `maven-metadata.xml` and its checksum sidecars, so PUTs of
+  `maven-metadata.xml.<algo>` are accepted but discarded (a client's checksums
+  never match the server render). `/api` JSON shapes are defined once in
   `packages/contracts/src/api.ts` (the `contracts` workspace package) and
   used by both the app layer and the SPA.
 

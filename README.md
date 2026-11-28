@@ -71,30 +71,30 @@ Then point a build tool at `https://<your-worker>/{repo}` — see
 
 ## Layout
 
-| Path                   | Package     | Contents                                                        |
-| ---------------------- | ----------- | --------------------------------------------------------------- |
-| `apps/client/`         | `client`    | Vue 3 SPA (vue-router, pinia, reka-ui, UnoCSS) — static assets  |
-| `apps/worker/`         | `worker`    | Hono Worker — Maven V2 artifact repository backed by R2 + D1    |
-| `packages/contracts/`  | `contracts` | Wire shapes shared by the worker and the SPA                    |
-| `apps/e2e/`            | `e2e`       | Playwright end-to-end tests                                     |
+| Path                  | Package     | Contents                                                       |
+| --------------------- | ----------- | -------------------------------------------------------------- |
+| `apps/client/`        | `client`    | Vue 3 SPA (vue-router, pinia, reka-ui, UnoCSS) — static assets |
+| `apps/worker/`        | `worker`    | Hono Worker — Maven V2 artifact repository backed by R2 + D1   |
+| `packages/contracts/` | `contracts` | Wire shapes shared by the worker and the SPA                   |
+| `apps/e2e/`           | `e2e`       | Playwright end-to-end tests                                    |
 
 Each package's source lives in its own `src/`; e2e specs in `apps/e2e/src/`.
 
 ## Commands
 
-| Command                           | Purpose                                                                |
-| --------------------------------- | ---------------------------------------------------------------------- |
-| `pnpm dev`                        | Worker + SPA together via `@cloudflare/vite-plugin`                    |
-| `pnpm build`                      | type-check + production build                                          |
-| `pnpm deploy`                     | `vite build`, then `deploy:ci` (`cf deploy --prebuilt` + migrations)   |
-| `pnpm test:unit`                  | Vitest — client/jsdom + worker/workerd projects                        |
-| `pnpm test:e2e`                   | Playwright — first run needs `npx playwright install` and `pnpm build` |
-| `pnpm lint` / `pnpm lint:fix`     | oxlint + oxfmt check / autofix                                         |
-| `pnpm type-check`                 | vue-tsc project build                                                  |
-| `pnpm db <args> DB`               | `cf d1` wrapper — resolves `DB` to the database UUID                   |
-| `pnpm db:generate`                | drizzle-kit migration generation                                       |
-| `pnpm db:migrate:local` / `:remote` | apply D1 migrations                                                  |
-| `pnpm token:add`                  | print an `INSERT` for a new access token                               |
+| Command                             | Purpose                                                                |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm dev`                          | Worker + SPA together via `@cloudflare/vite-plugin`                    |
+| `pnpm build`                        | type-check + production build                                          |
+| `pnpm deploy`                       | `vite build`, then `deploy:ci` (`cf deploy --prebuilt` + migrations)   |
+| `pnpm test:unit`                    | Vitest — client/jsdom + worker/workerd projects                        |
+| `pnpm test:e2e`                     | Playwright — first run needs `npx playwright install` and `pnpm build` |
+| `pnpm lint` / `pnpm lint:fix`       | oxlint + oxfmt check / autofix                                         |
+| `pnpm type-check`                   | vue-tsc project build                                                  |
+| `pnpm db <args> DB`                 | `cf d1` wrapper — resolves `DB` to the database UUID                   |
+| `pnpm db:generate`                  | drizzle-kit migration generation                                       |
+| `pnpm db:migrate:local` / `:remote` | apply D1 migrations                                                    |
+| `pnpm token:add`                    | print an `INSERT` for a new access token                               |
 
 ## Deploy
 

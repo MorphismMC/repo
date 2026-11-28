@@ -25,16 +25,22 @@ URL layout: `https://<host>/{repo}/{groupAsPath}/{artifact}/{version}/{file}` �
   `maven-metadata*` and `SNAPSHOT` paths get `public, s-maxage=60, max-age=0`.
   `cache.delete` on overwrite is best-effort (per-PoP only) —the short TTL is
   the real freshness guarantee.
-- **`.md5` uploads** are verified against the target's R2 etag when possible:
-  skipped (accepted) when the target is missing or has a multipart-style etag
-  without an md5 checksum. `.sha1`/`.sha256`/`.sha512` are stored blind —  downloaders verify them anyway.
+- **`.md5` uploads** are verified against the target's stored digest:
+  skipped (stored blind) only when the target has not arrived yet.
+  `.sha1`/`.sha256`/`.sha512` are always stored blind — downloaders verify
+  them anyway. Exception: `maven-metadata.xml.<algo>` sidecars are
+  server-owned (the metadata resync regenerates them together with the XML),
+  so client PUTs of them are accepted but discarded — a client's checksums
+  describe its own metadata render, which never byte-matches the server's.
 - **Metadata** is regenerated at both levels: `<g>/<a>/maven-metadata.xml`
   (version union of R2 dirs + client-supplied metadata) and
   `<g>/<a>/<v>-SNAPSHOT/maven-metadata.xml` (files actually in the dir, newest
   build only). Only artifact files laid out as `<g>/<a>/<v>/<a>-<v>鈥 trigger
-  it; checksums and signatures never do, and metadata that names a different
-  artifact (e.g. group-level plugin metadata) is left exactly as uploaded.
-  Writes are etag-conditional (`onlyIf`) with retry.
+it; checksums and signatures never do, and metadata that names a different
+artifact (e.g. group-level plugin metadata) is left exactly as uploaded —
+though its checksum sidecars are still discarded with the rest of
+`maven-metadata.xml.<algo>`, and none are regenerated for it.
+Writes are etag-conditional (`onlyIf`) with retry.
 - **Limits**: PUT requires `Content-Length`; the size cap resolves from the
   `maxUploadBytes` setting, then `MAX_UPLOAD_BYTES`, then 100 MiB (also the
   Workers free-plan request ceiling). Extension
@@ -113,17 +119,17 @@ accept `token:read` or `token:admin`; the writes need `token:admin`:
 | -------------------------------- | --------------------------------------------------------- |
 | `GET /api/tokens`                | list (secrets never returned; includes `lastUsedAt`)      |
 | `GET /api/tokens/:name`          | one token                                                 |
-| `POST /api/tokens`               | create —server-issued `secret` returned once             |
+| `POST /api/tokens`               | create —server-issued `secret` returned once              |
 | `PUT /api/tokens/:name`          | partial update; `rotateSecret: true` re-issues the secret |
-| `DELETE /api/tokens/:name`       | revoke (cache eviction lags 鈮?0s)                         |
-| `POST /api/tokens/purge-expired` | bulk-revoke every already-expired token —`{deleted: n}`  |
+| `DELETE /api/tokens/:name`       | revoke (cache eviction lags 鈮?0s)                        |
+| `POST /api/tokens/purge-expired` | bulk-revoke every already-expired token —`{deleted: n}`   |
 
 Two endpoints are open to any valid token —no `token:admin` required:
 
-| Endpoint              | Result                                                                                          |
-| --------------------- | ----------------------------------------------------------------------------------------------- |
+| Endpoint              | Result                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
 | `GET /api/me`         | the caller's own token row (`lastUsedAt`, routes, expiry —powers the header "My token" dialog) |
-| `POST /api/me/rotate` | rotate the caller's own secret —`{鈥oken, secret}` returned once                               |
+| `POST /api/me/rotate` | rotate the caller's own secret —`{鈥oken, secret}` returned once                              |
 
 `DELETE /api/browse?path=<repo>/<path>` deletes a single file (with its
 `.sha1`/`.asc`/—companions) or an entire directory prefix (a Maven
@@ -172,12 +178,12 @@ curl -u admin:adminSecret -X POST https://maven.example.com/api/tokens \
 `/api/repositories` endpoints need Basic auth of a token holding `repo:admin`
 (`GET /api/repositories` stays open —it lists the repos the caller can see):
 
-| Endpoint                         | Result                                                                 |
-| -------------------------------- | ---------------------------------------------------------------------- |
+| Endpoint                         | Result                                                                |
+| -------------------------------- | --------------------------------------------------------------------- |
 | `GET /api/repositories`          | visible repos —all of them for `repo:admin`                           |
 | `POST /api/repositories`         | create —`{name, visibility}`; names are lowercase Maven path segments |
 | `PUT /api/repositories/:name`    | set `{visibility}` —no rename (Maven coordinates are immutable)       |
-| `DELETE /api/repositories/:name` | delete the repo **and every artifact under its `{name}/` R2 prefix**   |
+| `DELETE /api/repositories/:name` | delete the repo **and every artifact under its `{name}/` R2 prefix**  |
 
 ```sh
 curl -u admin:adminSecret -X POST https://maven.example.com/api/repositories \

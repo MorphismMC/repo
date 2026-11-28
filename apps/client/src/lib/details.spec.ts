@@ -207,7 +207,7 @@ describe('resolveDetails', () => {
     })
     await resolveDetails(args)
     await resolveDetails(args)
-    expect(fetchText).toHaveBeenCalledOnce()
+    expect(fetchText).toHaveBeenCalledTimes(1)
   })
 
   it('retries metadata whose fetch failed (e.g. an aborted navigation)', async () => {

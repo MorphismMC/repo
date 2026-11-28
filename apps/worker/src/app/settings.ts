@@ -76,7 +76,7 @@ export async function getEffectiveSettings(env: Env): Promise<EffectiveSettings>
     logoUrl: s.logoUrl || env.SITE_LOGO_URL || null,
     allowOverwrite: s.allowOverwrite,
     generateChecksums: s.generateChecksums,
-    maxUploadBytes: s.maxUploadBytes ?? envInt(env.MAX_UPLOAD_BYTES, 1, 104857600),
+    maxUploadBytes: s.maxUploadBytes ?? envInt(env.MAX_UPLOAD_BYTES, 1, 104_857_600),
     snapshotKeep: s.snapshotKeep ?? envInt(env.SNAPSHOT_KEEP, 0, 0),
   }
 }

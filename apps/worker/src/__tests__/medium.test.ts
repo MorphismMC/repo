@@ -174,7 +174,7 @@ describe('snapshot retention', () => {
     await seedR2(`${dir}/app-1.0.0-SNAPSHOT.jar`, 'alias')
     await seedR2('releases/com/acme/app/1.0.0-SNAPSHOT/app-1.0.0-20231101.000000-9.jar', 'other')
 
-    const keepEnv = { ...env, SNAPSHOT_KEEP: '1' } as Env
+    const keepEnv = { ...env, SNAPSHOT_KEEP: '1' }
     const { deleted } = await runSnapshotRetention(keepEnv)
     expect(deleted).toBe(2)
 
@@ -202,9 +202,9 @@ describe('snapshot retention', () => {
 
   it('is a no-op when disabled or under the threshold', async () => {
     await seedR2(jar('20231201.120000', 1), 'a')
-    const disabled = { ...env, SNAPSHOT_KEEP: '0' } as Env
+    const disabled = { ...env, SNAPSHOT_KEEP: '0' }
     await expect(runSnapshotRetention(disabled)).resolves.toStrictEqual({ deleted: 0 })
-    const keepAll = { ...env, SNAPSHOT_KEEP: '5' } as Env
+    const keepAll = { ...env, SNAPSHOT_KEEP: '5' }
     await expect(runSnapshotRetention(keepAll)).resolves.toStrictEqual({ deleted: 0 })
     await expect(env.ARTIFACTS.head(jar('20231201.120000', 1))).resolves.not.toBeNull()
   })

@@ -7,7 +7,13 @@ import {
   putText,
 } from '@/app/artifacts'
 import { getEffectiveSettings } from '@/app/settings'
-import { contentTypeFor, fileExtension, uploadTextLimit, WRITE_EXTENSIONS } from '@/domain/paths'
+import {
+  contentTypeFor,
+  fileExtension,
+  isMavenMetadataChecksum,
+  uploadTextLimit,
+  WRITE_EXTENSIONS,
+} from '@/domain/paths'
 import factory from '@/factory'
 import { edgeCache } from '@/infra/cache'
 import { track } from '@/infra/tasks'
@@ -107,6 +113,11 @@ maven.put('/:repo/*', repoPath, resolveRepo, routePerm('write'), async (c) => {
     if (outcome === 'conflict') return conflict()
   } else {
     if (size > textLimit) return badRequest()
+    // Server-owned metadata checksums: the resync rewrites both the XML and
+    // its sidecars — accept client PUTs without storing them. Storing them
+    // would race the rewrite and leave checksums describing the client's own
+    // metadata render, which never byte-matches the server's.
+    if (isMavenMetadataChecksum(rp.path)) return created()
     const body = await c.req.text()
     if (ext === 'md5' && (await md5Mismatch(env, rp.key, body))) return conflict()
     await putText(env, rp, body, c.req.url)

@@ -97,6 +97,20 @@ export function isMavenMetadataFile(path: string): boolean {
   return /(^|\/)maven-metadata\.xml$/.test(path)
 }
 
+const METADATA_CHECKSUM_RE = new RegExp(
+  `(^|/)maven-metadata\\.xml\\.(${CHECKSUM_ALGOS.join('|')})$`,
+)
+
+/**
+ * A checksum sidecar of `maven-metadata.xml` — server-owned: the metadata
+ * resync rewrites both the XML and these files, so client PUTs of them are
+ * accepted but discarded (their content describes the client's own render,
+ * which never byte-matches the server's).
+ */
+export function isMavenMetadataChecksum(path: string): boolean {
+  return METADATA_CHECKSUM_RE.test(path)
+}
+
 const MAX_METADATA_BYTES = 1 << 20
 const MAX_CHECKSUM_BYTES = 4096
 

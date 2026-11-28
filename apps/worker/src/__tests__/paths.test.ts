@@ -3,6 +3,7 @@ import {
   fileExtension,
   isChecksumPath,
   isCompanionPath,
+  isMavenMetadataChecksum,
   isMavenMetadataFile,
   parseDirPath,
   parseRepoPath,
@@ -100,5 +101,16 @@ describe('extension predicates', () => {
     expect(isCompanionPath('g/a/v/x.jar.asc')).toBeTruthy()
     expect(isCompanionPath('g/a/v/x.jar.asc.sha1')).toBeTruthy()
     expect(isCompanionPath('g/a/v/x.pom')).toBeFalsy()
+  })
+
+  it('isMavenMetadataChecksum matches only maven-metadata.xml checksum sidecars', () => {
+    for (const algo of ['md5', 'sha1', 'sha256', 'sha512']) {
+      expect(isMavenMetadataChecksum(`g/a/maven-metadata.xml.${algo}`)).toBeTruthy()
+      expect(isMavenMetadataChecksum(`maven-metadata.xml.${algo}`)).toBeTruthy()
+    }
+    expect(isMavenMetadataChecksum('g/a/maven-metadata.xml')).toBeFalsy()
+    expect(isMavenMetadataChecksum('g/a/maven-metadata.xml.asc')).toBeFalsy()
+    expect(isMavenMetadataChecksum('g/a/v/app-1.0.jar.md5')).toBeFalsy()
+    expect(isMavenMetadataChecksum('g/a/maven-metadata.xml.bak')).toBeFalsy()
   })
 })
